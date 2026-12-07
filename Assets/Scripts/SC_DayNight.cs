@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class SC_DayNight : MonoBehaviour
 {
+    public static SC_DayNight Instance { get; private set; }
+
     [Header("Clock (hours, 0-24)")]
     [Range(0f, 24f)] public float TimeOfDay = 12f;
 
@@ -78,6 +80,14 @@ public class SC_DayNight : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
         if (_waterMaterial != null)
             _originalSpumeColor = _waterMaterial.GetColor(SpumeColorId);
     }
@@ -85,6 +95,11 @@ public class SC_DayNight : MonoBehaviour
     // The material is an asset, so its original colour is restored when the game stops.
     private void OnDestroy()
     {
+        if (Instance != this)
+            return;
+
+        Instance = null;
+
         if (_skybox != null)
         {
             _skybox.SetColor(Color1Id, _skyboxDayColor1);
@@ -251,5 +266,12 @@ public class SC_DayNight : MonoBehaviour
 
         _skybox.SetColor(Color1Id, color1);
         _skybox.SetColor(Color2Id, color2);
+    }
+
+    public void AddTime(float hours)
+    {
+        TimeOfDay += hours;
+        Apply();
+        UpdateClockText();
     }
 }

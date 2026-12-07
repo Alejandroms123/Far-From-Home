@@ -1,15 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.Tilemaps;
 
 public class SC_Player : MonoBehaviour
 {
+    [SerializeField] private SC_CellButtons _cellButtons;
+
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private Tilemap _tilemap;
     [SerializeField] private Transform _objectsParent;
-    [Min(0.1f)]
-    [SerializeField] private float _moveSpeed = 5f;
+    [SerializeField, Min(0.1f)] private float _moveSpeed = 5f;
     [SerializeField] private bool _onlyOnCellsWithObject = true;
 
     private readonly HashSet<Vector2Int> _cellsWithObject = new();
@@ -35,13 +37,17 @@ public class SC_Player : MonoBehaviour
     private void Update()
     {
         if (_clickAction.WasPressedThisFrame())
+        {
+            if (EventSystem.current != null &&
+                EventSystem.current.IsPointerOverGameObject())
+                return;
+
             SetTargetFromClick(_pointAction.ReadValue<Vector2>());
+        }
 
         MoveToTarget();
     }
 
-    // Saves the cell of every object painted with the Object Brush.
-    // Call it again if objects are added or removed while playing.
     public void RefreshObjectCells()
     {
         _cellsWithObject.Clear();
@@ -58,8 +64,6 @@ public class SC_Player : MonoBehaviour
     private void SetTargetFromClick(Vector2 mousePosition)
     {
         Ray ray = _camera.ScreenPointToRay(mousePosition);
-
-        // Horizontal plane at the player's height, so clicking the top of an object picks the right cell.
         Plane plane = new Plane(Vector3.up, transform.position);
 
         if (!plane.Raycast(ray, out float distance))
@@ -70,14 +74,25 @@ public class SC_Player : MonoBehaviour
         if (_onlyOnCellsWithObject && !_cellsWithObject.Contains(new Vector2Int(cell.x, cell.y)))
             return;
 
+        Vector3Int playerCell = _tilemap.WorldToCell(_target);
+        if (cell == playerCell)
+        {
+            if (_cellButtons.gameObject.activeSelf)
+                _cellButtons.HideButtons();
+            else
+                _cellButtons.ShowButtons();
+        }
+        else
+        {
+            _cellButtons.HideButtons();
+        }
+
         _target = _tilemap.GetCellCenterWorld(cell);
     }
 
     private void MoveToTarget()
     {
         Vector3 position = transform.position;
-
-        // Only X and Z move; the player's Y is never modified.
         Vector3 target = new Vector3(_target.x, position.y, _target.z);
 
         transform.position = Vector3.MoveTowards(position, target, _moveSpeed * Time.deltaTime);
