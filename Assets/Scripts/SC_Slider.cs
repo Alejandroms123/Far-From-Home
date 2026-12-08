@@ -1,10 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
-public class SC_HealthUI : MonoBehaviour
+public class SC_StatsSliders : MonoBehaviour
 {
-    [SerializeField] private Slider _slider;
-    [SerializeField] private Image _fillImage;
+    [Header("Sliders")]
+    [SerializeField] private Slider _healthSlider;
+    [SerializeField] private Slider _hungerSlider;
+    [SerializeField] private Slider _thirstSlider;
+    [SerializeField] private Slider _energySlider;
 
     [Header("Colors")]
     [SerializeField] private Color _colorValue1 = Color.green;
@@ -12,40 +16,94 @@ public class SC_HealthUI : MonoBehaviour
     [SerializeField] private Color _colorValue0 = Color.red;
 
     [Header("Color Levels")]
-    [SerializeField, Range(0f, 1f)] private float _colorMax = 1;
+    [SerializeField, Range(0f, 1f)] private float _colorMax = 1f;
     [SerializeField, Range(0f, 1f)] private float _colorMiddle = 0.5f;
     [SerializeField, Range(0f, 1f)] private float _colorMin = 0f;
 
+    private Image _healthFill;
+    private Image _hungerFill;
+    private Image _thirstFill;
+    private Image _energyFill;
+
+    private UnityAction<float> _healthListener;
+    private UnityAction<float> _hungerListener;
+    private UnityAction<float> _thirstListener;
+    private UnityAction<float> _energyListener;
+
     private void Awake()
     {
-        _slider.onValueChanged.AddListener(UpdateHealth);
-        UpdateHealth(_slider.value);
+        _healthFill = _healthSlider.fillRect.GetComponent<Image>();
+        _hungerFill = _hungerSlider.fillRect.GetComponent<Image>();
+        _thirstFill = _thirstSlider.fillRect.GetComponent<Image>();
+        _energyFill = _energySlider.fillRect.GetComponent<Image>();
+
+        _healthListener = value => UpdateSliderColor(_healthFill, value);
+        _hungerListener = value => UpdateSliderColor(_hungerFill, value);
+        _thirstListener = value => UpdateSliderColor(_thirstFill, value);
+        _energyListener = value => UpdateSliderColor(_energyFill, value);
+
+        _healthSlider.onValueChanged.AddListener(_healthListener);
+        _hungerSlider.onValueChanged.AddListener(_hungerListener);
+        _thirstSlider.onValueChanged.AddListener(_thirstListener);
+        _energySlider.onValueChanged.AddListener(_energyListener);
+
+        UpdateSliderColor(_healthFill, _healthSlider.value);
+        UpdateSliderColor(_hungerFill, _hungerSlider.value);
+        UpdateSliderColor(_thirstFill, _thirstSlider.value);
+        UpdateSliderColor(_energyFill, _energySlider.value);
     }
 
-    private void UpdateHealth(float _value)
+    public void ApplyChanges(
+        float health,
+        float hunger,
+        float thirst,
+        float energy)
     {
-        if (_value >= _colorMax)
+        ApplyChange(_healthSlider, health);
+        ApplyChange(_hungerSlider, hunger);
+        ApplyChange(_thirstSlider, thirst);
+        ApplyChange(_energySlider, energy);
+    }
+
+    private void ApplyChange(Slider slider, float amount)
+    {
+        slider.value = Mathf.Clamp01(slider.value + amount);
+    }
+
+    private void UpdateSliderColor(Image fillImage, float value)
+    {
+        if (value >= _colorMax)
         {
-            _fillImage.color = _colorValue1;
+            fillImage.color = _colorValue1;
         }
-        else if (_value >= _colorMiddle)
+        else if (value >= _colorMiddle)
         {
-            float t = Mathf.InverseLerp(_colorMiddle, _colorMax, _value);
-            _fillImage.color = Color.Lerp(_colorValue05, _colorValue1, t);
+            float t = Mathf.InverseLerp(_colorMiddle, _colorMax, value);
+            fillImage.color = Color.Lerp(_colorValue05, _colorValue1, t);
         }
-        else if (_value > _colorMin)
+        else if (value > _colorMin)
         {
-            float t = Mathf.InverseLerp(_colorMin, _colorMiddle, _value);
-            _fillImage.color = Color.Lerp(_colorValue0, _colorValue05, t);
+            float t = Mathf.InverseLerp(_colorMin, _colorMiddle, value);
+            fillImage.color = Color.Lerp(_colorValue0, _colorValue05, t);
         }
         else
         {
-            _fillImage.color = _colorValue0;
+            fillImage.color = _colorValue0;
         }
     }
 
     private void OnDestroy()
     {
-        _slider.onValueChanged.RemoveListener(UpdateHealth);
+        if (_healthSlider != null)
+            _healthSlider.onValueChanged.RemoveListener(_healthListener);
+
+        if (_hungerSlider != null)
+            _hungerSlider.onValueChanged.RemoveListener(_hungerListener);
+
+        if (_thirstSlider != null)
+            _thirstSlider.onValueChanged.RemoveListener(_thirstListener);
+
+        if (_energySlider != null)
+            _energySlider.onValueChanged.RemoveListener(_energyListener);
     }
 }

@@ -36,6 +36,10 @@ public class SC_Player : MonoBehaviour
 
     private void Update()
     {
+        if (SC_EventManager.Instance != null &&
+            SC_EventManager.Instance.IsEventActive)
+            return;
+
         if (_clickAction.WasPressedThisFrame())
         {
             if (EventSystem.current != null &&
@@ -95,6 +99,19 @@ public class SC_Player : MonoBehaviour
         Vector3 position = transform.position;
         Vector3 target = new Vector3(_target.x, position.y, _target.z);
 
-        transform.position = Vector3.MoveTowards(position, target, _moveSpeed * Time.deltaTime);
+        if (Vector3.Distance(position, target) <= 0.001f)
+            return;
+
+        transform.position = Vector3.MoveTowards(
+            position,
+            target,
+            _moveSpeed * Time.deltaTime
+        );
+
+        if (Vector3.Distance(transform.position, target) <= 0.001f)
+        {
+            if (SC_EventManager.Instance != null)
+                SC_EventManager.Instance.ShowRandomEvent();
+        }
     }
 }
