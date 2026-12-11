@@ -261,6 +261,7 @@ public class SC_EventCard : MonoBehaviour,
     {
         Vector2 startPosition = _card.anchoredPosition;
         Quaternion startRotation = _card.localRotation;
+        float startAlpha = _consequenceCanvasGroup.alpha;
 
         float elapsed = 0f;
 
@@ -283,6 +284,12 @@ public class SC_EventCard : MonoBehaviour,
                 t
             );
 
+            _consequenceCanvasGroup.alpha = Mathf.Lerp(
+                startAlpha,
+                0f,
+                t
+            );
+
             UpdateConsequenceRotation();
 
             yield return null;
@@ -291,6 +298,9 @@ public class SC_EventCard : MonoBehaviour,
         _card.anchoredPosition = _initialPosition;
         _card.localRotation = Quaternion.identity;
         _consequencePanelRect.localRotation = Quaternion.identity;
+
+        _consequenceCanvasGroup.alpha = 0f;
+        _consequencePanel.SetActive(false);
     }
 
     private IEnumerator ExitCard(bool left)

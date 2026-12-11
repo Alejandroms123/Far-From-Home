@@ -6,7 +6,6 @@ public class SC_TimeAddedUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text _text;
     [SerializeField] private Animator _animator;
-    [SerializeField] private AnimationClip _animationClip;
 
     private static readonly int AnimationHash =
         Animator.StringToHash("Base Layer.AC_TimeAdded");
@@ -36,7 +35,12 @@ public class SC_TimeAddedUI : MonoBehaviour
 
     private IEnumerator HideAfterAnimation()
     {
-        yield return new WaitForSeconds(_animationClip.length);
+        yield return null;
+
+        while (_animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+        {
+            yield return null;
+        }
 
         gameObject.SetActive(false);
     }
