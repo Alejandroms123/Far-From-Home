@@ -1,10 +1,16 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SC_InventoryUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RectTransform _inventoryPanel;
+    [SerializeField] private Image _backpackImage;
+
+    [Header("Sprites")]
+    [SerializeField] private Sprite _backpackOpen;
+    [SerializeField] private Sprite _backpackClosed;
 
     [Header("Animation")]
     [SerializeField] private float _animationDuration = 0.25f;
@@ -19,6 +25,7 @@ public class SC_InventoryUI : MonoBehaviour
     {
         _inventoryPanel.gameObject.SetActive(false);
         _inventoryPanel.localScale = Vector3.zero;
+        _backpackImage.sprite = _backpackClosed;
     }
 
     public void ToggleInventory()
@@ -27,6 +34,10 @@ public class SC_InventoryUI : MonoBehaviour
             StopCoroutine(_animationCoroutine);
 
         _isOpen = !_isOpen;
+
+        _backpackImage.sprite = _isOpen
+            ? _backpackOpen
+            : _backpackClosed;
 
         if (_isOpen)
             _inventoryPanel.gameObject.SetActive(true);
