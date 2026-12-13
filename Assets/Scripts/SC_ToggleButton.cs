@@ -16,7 +16,7 @@ public class SC_ToggleButton : MonoBehaviour
         if (_animator != null)
         {
             yield return new WaitForSeconds(
-                _animator.GetCurrentAnimatorStateInfo(0).length / 2f
+                _animator.GetCurrentAnimatorStateInfo(0).length / 2.5f
             );
         }
 

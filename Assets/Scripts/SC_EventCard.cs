@@ -45,6 +45,15 @@ public class SC_EventCard : MonoBehaviour,
     [SerializeField] private float _returnDuration = 0.25f;
     [SerializeField] private float _exitDuration = 0.35f;
 
+    [Header("Entry Animation")]
+    [SerializeField] private float _entryDuration = 0.5f;
+    [SerializeField] private float _entryRotation = 8f;
+    [SerializeField] private float _entryScaleX = -1f;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource _entryAudioSource;
+    [SerializeField] private AudioSource _exitAudioSource;
+
     public SC_EventData CurrentEvent { get; private set; }
 
     private Action<bool> _onDecision;
@@ -60,6 +69,8 @@ public class SC_EventCard : MonoBehaviour,
     private bool _isDragging;
     private bool _isLocked;
 
+    private bool _exitSoundPlayed;
+
     private Coroutine _animationCoroutine;
     private Coroutine _scaleCoroutine;
 
@@ -70,6 +81,18 @@ public class SC_EventCard : MonoBehaviour,
 
         _consequencePanel.SetActive(false);
         _consequenceCanvasGroup.alpha = 0f;
+
+        ConfigureAudio(_entryAudioSource);
+        ConfigureAudio(_exitAudioSource);
+    }
+
+    private void ConfigureAudio(AudioSource audioSource)
+    {
+        if (audioSource == null)
+            return;
+
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
     }
 
     public void Show(SC_EventData eventData, Action<bool> onDecision)
@@ -80,7 +103,9 @@ public class SC_EventCard : MonoBehaviour,
         _isPointerOver = false;
         _isPressed = false;
         _isDragging = false;
-        _isLocked = false;
+        _isLocked = true;
+
+        _exitSoundPlayed = false;
 
         if (_scaleCoroutine != null)
             StopCoroutine(_scaleCoroutine);
@@ -101,6 +126,78 @@ public class SC_EventCard : MonoBehaviour,
 
         _image.sprite = eventData.Image;
         _background.color = eventData.BackgroundColor;
+
+        _animationCoroutine = StartCoroutine(EnterCard());
+    }
+
+    private IEnumerator EnterCard()
+    {
+        if (_entryAudioSource != null)
+        {
+            _entryAudioSource.Stop();
+            _entryAudioSource.Play();
+        }
+
+        RectTransform parentRect = _card.parent as RectTransform;
+
+        Vector2 startPosition = new Vector2(
+            _initialPosition.x,
+            -parentRect.rect.height * parentRect.pivot.y
+            - _card.rect.height / 2f
+        );
+
+        Vector3 startScale = new Vector3(
+            _initialScale.x * _entryScaleX,
+            _initialScale.y,
+            _initialScale.z
+        );
+
+        Quaternion startRotation = Quaternion.Euler(
+            0f,
+            0f,
+            -_entryRotation
+        );
+
+        _card.anchoredPosition = startPosition;
+        _card.localScale = startScale;
+        _card.localRotation = startRotation;
+
+        float elapsed = 0f;
+
+        while (elapsed < _entryDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+
+            float t = Mathf.Clamp01(elapsed / _entryDuration);
+            float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+            _card.anchoredPosition = Vector2.Lerp(
+                startPosition,
+                _initialPosition,
+                smoothT
+            );
+
+            _card.localScale = Vector3.Lerp(
+                startScale,
+                _initialScale,
+                smoothT
+            );
+
+            _card.localRotation = Quaternion.Slerp(
+                startRotation,
+                Quaternion.identity,
+                smoothT
+            );
+
+            yield return null;
+        }
+
+        _card.anchoredPosition = _initialPosition;
+        _card.localScale = _initialScale;
+        _card.localRotation = Quaternion.identity;
+
+        _isLocked = false;
+        _animationCoroutine = null;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -305,6 +402,14 @@ public class SC_EventCard : MonoBehaviour,
 
     private IEnumerator ExitCard(bool left)
     {
+        if (!_exitSoundPlayed && _exitAudioSource != null)
+        {
+            _exitSoundPlayed = true;
+
+            _exitAudioSource.Stop();
+            _exitAudioSource.Play();
+        }
+
         Vector2 startPosition = _card.anchoredPosition;
         Quaternion startRotation = _card.localRotation;
 

@@ -3,7 +3,8 @@ using UnityEngine;
 public enum EventCondition
 {
     Always,
-    Night
+    Night,
+    Search
 }
 
 [CreateAssetMenu(fileName = "EV_NewEvent", menuName = "Far From Home/Event")]

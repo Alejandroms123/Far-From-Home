@@ -7,5 +7,8 @@ public class SC_Search : MonoBehaviour
     public void Search()
     {
         SC_DayNight.Instance.AddTime(searchTime);
+
+        if (SC_EventManager.Instance != null)
+            SC_EventManager.Instance.ShowSearchEvent();
     }
 }

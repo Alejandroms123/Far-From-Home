@@ -37,6 +37,16 @@ public class SC_EventManager : MonoBehaviour
 
     public void ShowRandomEvent()
     {
+        ShowRandomEvent(false);
+    }
+
+    public void ShowSearchEvent()
+    {
+        ShowRandomEvent(true);
+    }
+
+    private void ShowRandomEvent(bool search)
+    {
         if (IsEventActive)
             return;
 
@@ -44,8 +54,18 @@ public class SC_EventManager : MonoBehaviour
 
         foreach (SC_EventData eventData in _events)
         {
-            if (eventData != null && CheckCondition(eventData))
+            if (eventData == null)
+                continue;
+
+            if (search)
+            {
+                if (eventData.Condition == EventCondition.Search)
+                    validEvents.Add(eventData);
+            }
+            else if (CheckCondition(eventData))
+            {
                 validEvents.Add(eventData);
+            }
         }
 
         if (validEvents.Count == 0)
