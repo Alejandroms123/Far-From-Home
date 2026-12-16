@@ -61,6 +61,9 @@ public class SC_EventCard : MonoBehaviour,
     private Vector2 _initialPosition;
     private Vector3 _initialScale;
 
+    private Vector2 _imageInitialPosition;
+    private Vector2 _imageInitialSize;
+
     private float _dragStartPointerX;
     private float _dragStartCardX;
 
@@ -78,6 +81,9 @@ public class SC_EventCard : MonoBehaviour,
     {
         _initialPosition = _card.anchoredPosition;
         _initialScale = _card.localScale;
+
+        _imageInitialPosition = _image.rectTransform.anchoredPosition;
+        _imageInitialSize = _image.rectTransform.sizeDelta;
 
         _consequencePanel.SetActive(false);
         _consequenceCanvasGroup.alpha = 0f;
@@ -124,10 +130,39 @@ public class SC_EventCard : MonoBehaviour,
         _titleText.text = eventData.Title;
         _descriptionText.text = eventData.Description;
 
-        _image.sprite = eventData.Image;
-        _background.color = eventData.BackgroundColor;
+        ApplyAppearance(eventData);
 
         _animationCoroutine = StartCoroutine(EnterCard());
+    }
+
+    private void ApplyAppearance(SC_EventData eventData)
+    {
+        // Text colors
+        _titleText.color = eventData.TextColor;
+        _descriptionText.color = eventData.TextColor;
+        _choiceText.color = eventData.TextColor;
+        _consequenceText.color = eventData.TextColor;
+
+        // Background color
+        _background.color = eventData.BackgroundColor;
+
+        // Image
+        _image.sprite = eventData.Image;
+        _image.enabled = eventData.Image != null;
+
+        RectTransform imageRect = _image.rectTransform;
+
+        Vector2 position = _imageInitialPosition;
+        position.y += eventData.ImageYOffset;
+
+        imageRect.anchoredPosition = position;
+
+        Vector2 size = _imageInitialSize;
+
+        if (eventData.ImageHeight > 0f)
+            size.y = eventData.ImageHeight;
+
+        imageRect.sizeDelta = size;
     }
 
     private IEnumerator EnterCard()

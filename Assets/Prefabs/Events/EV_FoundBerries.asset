@@ -10,24 +10,31 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
-  m_Name: EV_FoundSomething
+  m_Name: EV_FoundBerries
   m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
-  Title: You found something!
-  Description: You have found something unimportant.
-  Image: {fileID: 21300000, guid: ae8fe27b9f3ae0a4aa2849d9ce7af209, type: 3}
-  BackgroundColor: {r: 0.10588236, g: 0.10588236, b: 0.10588236, a: 1}
-  Condition: 0
-  LeftChoice: Do nothing.
+  Title: Found berries
+  Description: You find a small bush covered in berries. They look edible, but you
+    can't be sure.
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.3647059, g: 0.63529414, b: 0.22745098, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 0
+  Conditions: 1
+  TimeCondition: 1
+  LeftChoice: Leave them
   LeftConsequence: 
-  LeftHealth: -0.25
+  LeftHealth: 0
   LeftHunger: 0
   LeftThirst: 0
   LeftEnergy: 0
   LeftTime: 0
-  RightChoice: Do something.
+  LeftResolutions: []
+  RightChoice: Eat them
   RightConsequence: 
-  RightHealth: 0.25
-  RightHunger: 0
+  RightHealth: 0
+  RightHunger: 0.4
   RightThirst: 0
   RightEnergy: 0
-  RightTime: 0
+  RightTime: 0.15
+  RightResolutions: []

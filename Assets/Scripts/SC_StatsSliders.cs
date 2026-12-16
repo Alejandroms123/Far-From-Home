@@ -30,6 +30,11 @@ public class SC_StatsSliders : MonoBehaviour
     private UnityAction<float> _thirstListener;
     private UnityAction<float> _energyListener;
 
+    public float Health => _healthSlider.value;
+    public float Hunger => _hungerSlider.value;
+    public float Thirst => _thirstSlider.value;
+    public float Energy => _energySlider.value;
+
     private void Awake()
     {
         _healthFill = _healthSlider.fillRect.GetComponent<Image>();

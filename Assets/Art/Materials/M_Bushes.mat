@@ -133,7 +133,7 @@ Material:
     - _GradientColor1: {r: 0.59852946, g: 1, b: 0.3, a: 1}
     - _GradientColor2: {r: 0.19999999, g: 0.73333323, b: 1, a: 1}
     - _Remap: {r: 0.3, g: 1, b: 0, a: 0}
-    - _ShadowColor: {r: 0, g: 0.4431373, b: 0.37254903, a: 1}
+    - _ShadowColor: {r: 0, g: 0.6666667, b: 0.8039216, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

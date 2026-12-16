@@ -28,6 +28,7 @@ public class SC_Player : MonoBehaviour
 
         _pointAction = _playerInput.actions["UI/Point"];
         _clickAction = _playerInput.actions["UI/Click"];
+
         _pointAction.Enable();
         _clickAction.Enable();
 
@@ -56,11 +57,14 @@ public class SC_Player : MonoBehaviour
     {
         _cellsWithObject.Clear();
 
-        Transform parent = _objectsParent != null ? _objectsParent : _tilemap.transform;
+        Transform parent = _objectsParent != null
+            ? _objectsParent
+            : _tilemap.transform;
 
         foreach (Transform child in parent)
         {
             Vector3Int cell = _tilemap.WorldToCell(child.position);
+
             _cellsWithObject.Add(new Vector2Int(cell.x, cell.y));
         }
     }
@@ -75,10 +79,12 @@ public class SC_Player : MonoBehaviour
 
         Vector3Int cell = _tilemap.WorldToCell(ray.GetPoint(distance));
 
-        if (_onlyOnCellsWithObject && !_cellsWithObject.Contains(new Vector2Int(cell.x, cell.y)))
+        if (_onlyOnCellsWithObject &&
+            !_cellsWithObject.Contains(new Vector2Int(cell.x, cell.y)))
             return;
 
         Vector3Int playerCell = _tilemap.WorldToCell(_target);
+
         if (cell == playerCell)
         {
             if (_cellButtons.gameObject.activeSelf)
@@ -105,13 +111,7 @@ public class SC_Player : MonoBehaviour
         transform.position = Vector3.MoveTowards(
             position,
             target,
-            _moveSpeed * Time.deltaTime
+            _moveSpeed * UnityEngine.Time.deltaTime
         );
-
-        if (Vector3.Distance(transform.position, target) <= 0.001f)
-        {
-            if (SC_EventManager.Instance != null)
-                SC_EventManager.Instance.ShowRandomEvent();
-        }
     }
 }

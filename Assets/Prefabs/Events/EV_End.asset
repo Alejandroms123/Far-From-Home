@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
+  m_Name: EV_End
+  m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
+  Title: Found
+  Description: 'After days of wandering, you finally reach your destination.
+
+
+    The
+    journey has been long and unforgiving, but you made it.
+
+
+    For the first time
+    in a long while, you feel safe.'
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.10588236, g: 0.10588236, b: 0.10588236, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 0
+  Conditions: 0
+  TimeCondition: 0
+  LeftChoice: Return to Menu
+  LeftConsequence: 
+  LeftHealth: 0
+  LeftHunger: 0
+  LeftThirst: 0
+  LeftEnergy: 0
+  LeftTime: 0
+  LeftResolutions: []
+  RightChoice: New Game
+  RightConsequence: 
+  RightHealth: 0
+  RightHunger: 0
+  RightThirst: 0
+  RightEnergy: 0
+  RightTime: 0
+  RightResolutions: []

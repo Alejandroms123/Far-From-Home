@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
+  m_Name: EV_Tutorial_03
+  m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
+  Title: Explore
+  Description: 'Click on nearby locations to <b>move</b> around the wilderness.
+
+
+
+    To
+    see what you can do in your current location, <b>click on the tile you are standing
+    on</b>.
+
+
+    You can perform different actions:
+
+
+    - <b>Search</b>: Find
+    useful resources.
+
+
+    - <b>Rest</b>: Recover your energy.
+
+
+
+    Moving requires
+    <b>energy</b>, so make sure you have enough!'
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.10588236, g: 0.10588236, b: 0.10588236, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 0
+  Conditions: 0
+  TimeCondition: 0
+  LeftChoice: Understood
+  LeftConsequence: 
+  LeftHealth: 0
+  LeftHunger: 0
+  LeftThirst: 0
+  LeftEnergy: 0
+  LeftTime: 0
+  LeftResolutions:
+  - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
+    Weight: 1
+  RightChoice: Understood
+  RightConsequence: 
+  RightHealth: 0
+  RightHunger: 0
+  RightThirst: 0
+  RightEnergy: 0
+  RightTime: 0
+  RightResolutions:
+  - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
+    Weight: 1
