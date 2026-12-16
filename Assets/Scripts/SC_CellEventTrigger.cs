@@ -3,14 +3,12 @@ using UnityEngine;
 
 public class SC_CellEventTrigger : MonoBehaviour
 {
-    [Header("Cell Events")]
+    [Header("Events")]
     [SerializeField] private List<SC_EventData> _events;
-
-    private bool _hasTriggered;
 
     private void OnTriggerEnter(Collider other)
     {
-        if (_hasTriggered || !other.CompareTag("Player"))
+        if (!other.CompareTag("Player"))
             return;
 
         if (SC_EventManager.Instance == null)
@@ -22,21 +20,24 @@ public class SC_CellEventTrigger : MonoBehaviour
         if (_events == null || _events.Count == 0)
             return;
 
-        List<SC_EventData> validEvents = new List<SC_EventData>();
+        List<SC_EventData> availableEvents = new List<SC_EventData>();
 
         foreach (SC_EventData eventData in _events)
         {
-            if (eventData != null)
-                validEvents.Add(eventData);
+            if (eventData == null)
+                continue;
+
+            if (SC_EventManager.Instance.CheckEventCondition(eventData))
+                availableEvents.Add(eventData);
         }
 
-        if (validEvents.Count == 0)
+        if (availableEvents.Count == 0)
             return;
 
-        SC_EventData selectedEvent = validEvents[Random.Range(0, validEvents.Count)];
-
-        _hasTriggered = true;
+        SC_EventData selectedEvent =
+            availableEvents[Random.Range(0, availableEvents.Count)];
 
         SC_EventManager.Instance.ShowEvent(selectedEvent);
     }
+
 }

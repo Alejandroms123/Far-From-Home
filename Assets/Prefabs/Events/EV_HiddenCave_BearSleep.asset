@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
+  m_Name: EV_HiddenCave_BearSleep
+  m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
+  Title: Sleeping Bear
+  Description: You find a large bear sleeping inside the cave. It hasn't noticed
+    you.
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.21000001, g: 0.26999998, b: 0.3, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 360
+  TimeCondition: 0
+  Left:
+    Text: Leave quietly
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: 7bc25e834537c2f41b8a1094a5112e9c, type: 2}
+      Weight: 1
+    Action: 0
+  Right:
+    Text: Attack it
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: a056c75ebfbb18d47ac5b33eb87a8cfc, type: 2}
+      Weight: 1
+    Action: 0

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,23 +6,18 @@ public class SC_EventManager : MonoBehaviour
 {
     public static SC_EventManager Instance { get; private set; }
 
-    [Header("Events")]
-    [SerializeField] private List<SC_EventData> _events;
-
-    [Header("Night Condition")]
-    [SerializeField, Range(0f, 24f)] private float _nightStartHour = 20f;
-    [SerializeField, Range(0f, 24f)] private float _nightEndHour = 6f;
-
-    [Header("UI")]
-    [SerializeField] private GameObject _eventPanel;
+    [Header("References")]
     [SerializeField] private SC_EventCard _eventCard;
+    [SerializeField] private GameObject _eventPanel;
     [SerializeField] private SC_StatsSliders _statsSliders;
 
     public bool IsEventActive { get; private set; }
+    public bool EventsEnabled { get; private set; }
 
-    private bool _isFinalEvent;
+    public event System.Action<SC_EventData, bool> OnDecisionMade;
 
-    public event Action<SC_EventData, bool> OnDecisionMade;
+    private SC_EventData _currentEvent;
+    private SC_EventData _pendingDeathEvent;
 
     private void Awake()
     {
@@ -34,160 +28,157 @@ public class SC_EventManager : MonoBehaviour
         }
 
         Instance = this;
-
-        _eventPanel.SetActive(false);
     }
 
-    private void OnDestroy()
+    private void Start()
     {
-        if (Instance == this)
-            Instance = null;
+        EventsEnabled = false;
+        CloseEvent();
     }
 
-    // GENERAL EVENTS
-
-    public void ShowSearchEvent()
+    public void EnableEvents()
     {
-        ShowEventByCondition(EventCondition.Search);
+        EventsEnabled = true;
     }
 
-    public void ShowRestEvent()
+    public bool ShowEvent(SC_EventData eventData)
     {
-        ShowEventByCondition(EventCondition.Rest);
-    }
-
-    public void ShowFishEvent()
-    {
-        ShowEventByCondition(EventCondition.Fish);
-    }
-
-    // EVENT SELECTION
-
-    private void ShowEventByCondition(EventCondition condition)
-    {
-        if (IsEventActive)
-            return;
-
-        List<SC_EventData> validEvents = new List<SC_EventData>();
-
-        foreach (SC_EventData eventData in _events)
-        {
-            if (eventData == null)
-                continue;
-
-            if ((eventData.Conditions & condition) == 0)
-                continue;
-
-            if (!CheckTimeCondition(eventData))
-                continue;
-
-            validEvents.Add(eventData);
-        }
-
-        ShowRandomEventFromList(validEvents);
-    }
-
-    private void ShowRandomEventFromList(List<SC_EventData> validEvents)
-    {
-        if (validEvents.Count == 0)
-            return;
-
-        SC_EventData eventData = validEvents[UnityEngine.Random.Range(0, validEvents.Count)];
-
-        ShowEvent(eventData);
-    }
-
-    // DIRECT EVENT
-
-    public void ShowEvent(SC_EventData eventData)
-    {
-        if (IsEventActive || eventData == null)
-            return;
+        if (!EventsEnabled || IsEventActive || eventData == null)
+            return false;
 
         if (!CheckTimeCondition(eventData))
-            return;
-
-        _isFinalEvent = false;
+            return false;
 
         DisplayEvent(eventData);
+        return true;
     }
 
-    // FINAL EVENT
+    public bool CheckEventCondition(SC_EventData eventData)
+    {
+        return eventData != null && CheckTimeCondition(eventData);
+    }
+
+    public bool ShowTutorialEvent(SC_EventData eventData)
+    {
+        if (IsEventActive || eventData == null)
+            return false;
+
+        if (!CheckTimeCondition(eventData))
+            return false;
+
+        DisplayEvent(eventData);
+        return true;
+    }
 
     public void ShowFinalEvent(SC_EventData eventData)
     {
-        if (IsEventActive || eventData == null)
+        if (eventData == null)
             return;
 
-        _isFinalEvent = true;
+        _pendingDeathEvent = eventData;
 
-        DisplayEvent(eventData);
+        if (!IsEventActive)
+            DisplayPendingDeathEvent();
     }
 
-    // DISPLAY EVENT
+    private void DisplayPendingDeathEvent()
+    {
+        if (_pendingDeathEvent == null)
+            return;
+
+        SC_EventData deathEvent = _pendingDeathEvent;
+        _pendingDeathEvent = null;
+
+        CloseEvent();
+        DisplayEvent(deathEvent);
+    }
 
     private void DisplayEvent(SC_EventData eventData)
     {
+        _currentEvent = eventData;
         IsEventActive = true;
 
         _eventPanel.SetActive(true);
-
         _eventCard.Show(eventData, MakeDecision);
     }
 
-    // DECISION
-
     private void MakeDecision(bool left)
     {
-        SC_EventData currentEvent = _eventCard.CurrentEvent;
-
-        if (currentEvent == null)
+        if (_currentEvent == null)
             return;
 
-        if (_isFinalEvent)
-        {
-            _isFinalEvent = false;
+        EventChoice choice = left
+            ? _currentEvent.Left
+            : _currentEvent.Right;
 
-            if (left)
-                SceneManager.LoadScene(0);
-            else
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (choice == null)
+        {
+            CloseEvent();
+
+            if (_pendingDeathEvent != null)
+                DisplayPendingDeathEvent();
 
             return;
         }
 
-        float health = left ? currentEvent.LeftHealth : currentEvent.RightHealth;
-        float hunger = left ? currentEvent.LeftHunger : currentEvent.RightHunger;
-        float thirst = left ? currentEvent.LeftThirst : currentEvent.RightThirst;
-        float energy = left ? currentEvent.LeftEnergy : currentEvent.RightEnergy;
-        float time = left ? currentEvent.LeftTime : currentEvent.RightTime;
+        EventStats stats = choice.Stats;
 
-        _statsSliders.ApplyChanges(health, hunger, thirst, energy);
-
-        OnDecisionMade?.Invoke(currentEvent, left);
-
-        if (time != 0f && SC_DayNight.Instance != null)
-            SC_DayNight.Instance.AddTime(time);
-
-        List<EventResolution> resolutions = left
-            ? currentEvent.LeftResolutions
-            : currentEvent.RightResolutions;
-
-        SC_EventData nextEvent = GetRandomResolution(resolutions);
-
-        if (nextEvent != null)
+        if (stats != null && _statsSliders != null)
         {
-            if (CheckTimeCondition(nextEvent))
-            {
-                DisplayEvent(nextEvent);
-                return;
-            }
+            _statsSliders.ApplyChanges(
+                stats.Health,
+                stats.Hunger,
+                stats.Thirst,
+                stats.Energy
+            );
+        }
+
+        OnDecisionMade?.Invoke(_currentEvent, left);
+
+        if (stats != null && stats.Time != 0f &&
+            SC_DayNight.Instance != null)
+        {
+            SC_DayNight.Instance.AddTime(stats.Time);
+        }
+
+        if (_pendingDeathEvent != null)
+        {
+            DisplayPendingDeathEvent();
+            return;
+        }
+
+        if (ExecuteAction(choice.Action))
+            return;
+
+        SC_EventData nextEvent = GetRandomResolution(choice.Resolutions);
+
+        if (nextEvent != null && CheckTimeCondition(nextEvent))
+        {
+            DisplayEvent(nextEvent);
+            return;
         }
 
         CloseEvent();
     }
 
-    // WEIGHTED RESOLUTION
+    private bool ExecuteAction(EventChoiceAction action)
+    {
+        switch (action)
+        {
+            case EventChoiceAction.ReloadLevel:
+                SceneManager.LoadScene(
+                    SceneManager.GetActiveScene().buildIndex
+                );
+                return true;
+
+            case EventChoiceAction.LoadMenu:
+                SceneManager.LoadScene(0);
+                return true;
+
+            default:
+                return false;
+        }
+    }
 
     private SC_EventData GetRandomResolution(List<EventResolution> resolutions)
     {
@@ -198,29 +189,21 @@ public class SC_EventManager : MonoBehaviour
 
         foreach (EventResolution resolution in resolutions)
         {
-            if (resolution == null || resolution.Event == null)
-                continue;
-
-            if (resolution.Weight <= 0f)
-                continue;
-
-            totalWeight += resolution.Weight;
+            if (resolution != null && resolution.Event != null)
+                totalWeight += Mathf.Max(0f, resolution.Weight);
         }
 
         if (totalWeight <= 0f)
             return null;
 
-        float randomValue = UnityEngine.Random.Range(0f, totalWeight);
+        float randomValue = Random.Range(0f, totalWeight);
 
         foreach (EventResolution resolution in resolutions)
         {
             if (resolution == null || resolution.Event == null)
                 continue;
 
-            if (resolution.Weight <= 0f)
-                continue;
-
-            randomValue -= resolution.Weight;
+            randomValue -= Mathf.Max(0f, resolution.Weight);
 
             if (randomValue <= 0f)
                 return resolution.Event;
@@ -229,44 +212,30 @@ public class SC_EventManager : MonoBehaviour
         return null;
     }
 
-    // TIME CONDITIONS
-
     private bool CheckTimeCondition(SC_EventData eventData)
     {
         if (eventData.TimeCondition == EventTimeCondition.Any)
             return true;
 
-        bool isNight = IsNight();
-
-        if (eventData.TimeCondition == EventTimeCondition.Night)
-            return isNight;
-
-        if (eventData.TimeCondition == EventTimeCondition.Day)
-            return !isNight;
-
-        return true;
-    }
-
-    private bool IsNight()
-    {
         if (SC_DayNight.Instance == null)
-            return false;
+            return true;
 
-        float currentHour = SC_DayNight.Instance.TimeOfDay;
+        bool isDay = SC_DayNight.Instance.IsDayTime;
 
-        if (_nightStartHour > _nightEndHour)
-            return currentHour >= _nightStartHour || currentHour < _nightEndHour;
-
-        return currentHour >= _nightStartHour && currentHour < _nightEndHour;
+        return eventData.TimeCondition switch
+        {
+            EventTimeCondition.Day => isDay,
+            EventTimeCondition.Night => !isDay,
+            _ => true
+        };
     }
-
-    // CLOSE EVENT
 
     private void CloseEvent()
     {
         _eventPanel.SetActive(false);
 
+        _currentEvent = null;
         IsEventActive = false;
-        _isFinalEvent = false;
     }
+
 }

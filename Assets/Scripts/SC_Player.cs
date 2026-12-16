@@ -6,15 +6,27 @@ using UnityEngine.Tilemaps;
 
 public class SC_Player : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private SC_CellButtons _cellButtons;
+    [SerializeField] private SC_StatsSliders _statsSliders;
 
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private Tilemap _tilemap;
     [SerializeField] private Transform _objectsParent;
+
+    [Header("Movement")]
     [SerializeField, Min(0.1f)] private float _moveSpeed = 5f;
     [SerializeField] private bool _onlyOnCellsWithObject = true;
 
+    [Header("Blocked Layers")]
+    [SerializeField] private LayerMask _blockedLayers;
+
+    [Header("Movement Cost")]
+    [SerializeField, Min(0f)] private float _energyCost = 0.05f;
+    [SerializeField, Min(0f)] private float _timeCost = 0.25f;
+
     private readonly HashSet<Vector2Int> _cellsWithObject = new();
+    private readonly HashSet<Vector2Int> _blockedCells = new();
 
     private Camera _camera;
     private InputAction _pointAction;
@@ -37,15 +49,18 @@ public class SC_Player : MonoBehaviour
 
     private void Update()
     {
-        if (SC_EventManager.Instance != null &&
-            SC_EventManager.Instance.IsEventActive)
-            return;
+        bool isEventActive =
+            SC_EventManager.Instance != null &&
+            SC_EventManager.Instance.IsEventActive;
 
-        if (_clickAction.WasPressedThisFrame())
+        if (!isEventActive && _clickAction.WasPressedThisFrame())
         {
             if (EventSystem.current != null &&
                 EventSystem.current.IsPointerOverGameObject())
+            {
+                MoveToTarget();
                 return;
+            }
 
             SetTargetFromClick(_pointAction.ReadValue<Vector2>());
         }
@@ -56,6 +71,7 @@ public class SC_Player : MonoBehaviour
     public void RefreshObjectCells()
     {
         _cellsWithObject.Clear();
+        _blockedCells.Clear();
 
         Transform parent = _objectsParent != null
             ? _objectsParent
@@ -64,9 +80,27 @@ public class SC_Player : MonoBehaviour
         foreach (Transform child in parent)
         {
             Vector3Int cell = _tilemap.WorldToCell(child.position);
+            Vector2Int cellPosition = new Vector2Int(cell.x, cell.y);
 
-            _cellsWithObject.Add(new Vector2Int(cell.x, cell.y));
+            _cellsWithObject.Add(cellPosition);
+
+            if (HasBlockedLayer(child))
+                _blockedCells.Add(cellPosition);
         }
+    }
+
+    private bool HasBlockedLayer(Transform obj)
+    {
+        if ((_blockedLayers.value & (1 << obj.gameObject.layer)) != 0)
+            return true;
+
+        foreach (Transform child in obj)
+        {
+            if (HasBlockedLayer(child))
+                return true;
+        }
+
+        return false;
     }
 
     private void SetTargetFromClick(Vector2 mousePosition)
@@ -78,9 +112,10 @@ public class SC_Player : MonoBehaviour
             return;
 
         Vector3Int cell = _tilemap.WorldToCell(ray.GetPoint(distance));
+        Vector2Int targetCell = new Vector2Int(cell.x, cell.y);
 
         if (_onlyOnCellsWithObject &&
-            !_cellsWithObject.Contains(new Vector2Int(cell.x, cell.y)))
+            !_cellsWithObject.Contains(targetCell))
             return;
 
         Vector3Int playerCell = _tilemap.WorldToCell(_target);
@@ -91,13 +126,66 @@ public class SC_Player : MonoBehaviour
                 _cellButtons.HideButtons();
             else
                 _cellButtons.ShowButtons();
-        }
-        else
-        {
-            _cellButtons.HideButtons();
+
+            return;
         }
 
+        if (!IsAdjacentCell(playerCell, cell))
+            return;
+
+        if (_blockedCells.Contains(targetCell))
+            return;
+
+        _cellButtons.HideButtons();
+
         _target = _tilemap.GetCellCenterWorld(cell);
+
+        ApplyMovementCost();
+    }
+
+    private bool IsAdjacentCell(Vector3Int currentCell, Vector3Int targetCell)
+    {
+        Vector3 currentCenter = _tilemap.GetCellCenterWorld(currentCell);
+
+        float nearestDistance = float.MaxValue;
+
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                if (x == 0 && y == 0)
+                    continue;
+
+                Vector3Int neighbor = new Vector3Int(
+                    currentCell.x + x,
+                    currentCell.y + y,
+                    currentCell.z
+                );
+
+                float distance = Vector3.Distance(
+                    currentCenter,
+                    _tilemap.GetCellCenterWorld(neighbor)
+                );
+
+                nearestDistance = Mathf.Min(nearestDistance, distance);
+            }
+        }
+
+        float targetDistance = Vector3.Distance(
+            currentCenter,
+            _tilemap.GetCellCenterWorld(targetCell)
+        );
+
+        return targetDistance <= nearestDistance * 1.01f;
+    }
+
+    private void ApplyMovementCost()
+    {
+        if (_statsSliders != null)
+            _statsSliders.ApplyChanges(0f, 0f, 0f, -_energyCost);
+
+        if (SC_DayNight.Instance != null)
+            SC_DayNight.Instance.AddTime(_timeCost);
     }
 
     private void MoveToTarget()

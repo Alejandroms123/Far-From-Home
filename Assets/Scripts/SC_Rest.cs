@@ -1,35 +1,57 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SC_Rest : MonoBehaviour
 {
+    [Header("References")]
+    [SerializeField] private SC_StatsSliders _statsSliders;
+
+    [Header("Events")]
+    [SerializeField] private List<SC_EventData> _events;
+
     [Header("Time")]
     [SerializeField, Min(0f)] private float _timeCost = 2f;
-    [SerializeField, Range(0f, 24f)] private float _sunsetHour = 20f;
-    [SerializeField, Range(0f, 24f)] private float _sunriseHour = 6f;
+    [SerializeField, Range(0f, 24f)] private float _wakeUpHour = 8f;
+
+    [Header("Energy")]
+    [SerializeField, Range(0f, 1f)] private float _energyRecovery = 0.25f;
+    [SerializeField, Range(0f, 1f)] private float _sleepEnergyRecovery = 0.75f;
 
     public void Rest()
     {
-        if (SC_EventManager.Instance == null)
+        if (SC_EventManager.Instance == null || SC_DayNight.Instance == null)
             return;
 
-        if (SC_DayNight.Instance != null)
-        {
-            float currentHour = SC_DayNight.Instance.TimeOfDay;
+        SC_DayNight dayNight = SC_DayNight.Instance;
 
-            bool isNight = currentHour >= _sunsetHour || currentHour < _sunriseHour;
+        float currentTime = dayNight.TimeOfDay;
+        float nightStart = dayNight.LowerIntensityHour;
+        float sunrise = dayNight.RaiseIntensityHour;
 
-            float timeToAdd = _timeCost;
+        float timeSinceNight = Mathf.Repeat(currentTime - nightStart, 24f);
+        float nightDuration = Mathf.Repeat(sunrise - nightStart, 24f);
 
-            if (isNight)
-            {
-                timeToAdd = currentHour < _sunriseHour
-                    ? _sunriseHour - currentHour
-                    : 24f - currentHour + _sunriseHour;
-            }
+        bool isNight = timeSinceNight < nightDuration;
+        bool canSleep = isNight && timeSinceNight >= 1f / 60f;
 
-            SC_DayNight.Instance.AddTime(timeToAdd);
-        }
+        float timeToAdd = canSleep
+            ? Mathf.Repeat(_wakeUpHour - currentTime, 24f)
+            : _timeCost;
 
-        SC_EventManager.Instance.ShowRestEvent();
+        float energyToRecover = canSleep
+            ? _sleepEnergyRecovery
+            : _energyRecovery;
+
+        dayNight.AddTime(timeToAdd);
+
+        if (_statsSliders != null)
+            _statsSliders.ApplyChanges(0f, 0f, 0f, energyToRecover);
+
+        if (_events == null || _events.Count == 0)
+            return;
+
+        SC_EventData eventData = _events[Random.Range(0, _events.Count)];
+
+        SC_EventManager.Instance.ShowEvent(eventData);
     }
 }

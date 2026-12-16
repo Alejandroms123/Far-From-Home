@@ -36,29 +36,32 @@ MonoBehaviour:
     Moving requires
     <b>energy</b>, so make sure you have enough!'
   Image: {fileID: 0}
-  BackgroundColor: {r: 0.10588236, g: 0.10588236, b: 0.10588236, a: 1}
+  BackgroundColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 0
-  Conditions: 0
   TimeCondition: 0
-  LeftChoice: Understood
-  LeftConsequence: 
-  LeftHealth: 0
-  LeftHunger: 0
-  LeftThirst: 0
-  LeftEnergy: 0
-  LeftTime: 0
-  LeftResolutions:
-  - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
-    Weight: 1
-  RightChoice: Understood
-  RightConsequence: 
-  RightHealth: 0
-  RightHunger: 0
-  RightThirst: 0
-  RightEnergy: 0
-  RightTime: 0
-  RightResolutions:
-  - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
-    Weight: 1
+  Left:
+    Text: Understood
+    Stats:
+      Health: 0
+      Thirst: 0
+      Hunger: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
+      Weight: 1
+    Action: 0
+  Right:
+    Text: Understood
+    Stats:
+      Health: 0
+      Thirst: 0
+      Hunger: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: 749894863f045fe4ab78b65acf689e80, type: 2}
+      Weight: 1
+    Action: 0

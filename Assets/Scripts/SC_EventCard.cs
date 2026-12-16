@@ -372,13 +372,12 @@ public class SC_EventCard : MonoBehaviour,
 
         bool left = positionX < 0f;
 
-        _choiceText.text = left
-            ? CurrentEvent.LeftChoice
-            : CurrentEvent.RightChoice;
+        EventChoice choice = left
+            ? CurrentEvent.Left
+            : CurrentEvent.Right;
 
-        _consequenceText.text = left
-            ? CurrentEvent.LeftConsequence
-            : CurrentEvent.RightConsequence;
+        _choiceText.text = choice.Text;
+        _consequenceText.text = "";
 
         float alpha = Mathf.InverseLerp(
             _previewThreshold,

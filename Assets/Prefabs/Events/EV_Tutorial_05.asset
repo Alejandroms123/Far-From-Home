@@ -15,25 +15,28 @@ MonoBehaviour:
   Title: Good Luck
   Description: 
   Image: {fileID: 0}
-  BackgroundColor: {r: 0.10588236, g: 0.10588236, b: 0.10588236, a: 1}
+  BackgroundColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 0
-  Conditions: 0
   TimeCondition: 0
-  LeftChoice: ...
-  LeftConsequence: 
-  LeftHealth: 0
-  LeftHunger: 0
-  LeftThirst: 0
-  LeftEnergy: 0
-  LeftTime: 0
-  LeftResolutions: []
-  RightChoice: ...
-  RightConsequence: 
-  RightHealth: 0
-  RightHunger: 0
-  RightThirst: 0
-  RightEnergy: 0
-  RightTime: 0
-  RightResolutions: []
+  Left:
+    Text: ...
+    Stats:
+      Health: 0
+      Thirst: 0
+      Hunger: 0
+      Energy: 0
+      Time: 0
+    Resolutions: []
+    Action: 0
+  Right:
+    Text: ...
+    Stats:
+      Health: 0
+      Thirst: 0
+      Hunger: 0
+      Energy: 0
+      Time: 0
+    Resolutions: []
+    Action: 0

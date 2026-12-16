@@ -61,6 +61,10 @@ public class SC_DayNight : MonoBehaviour
     public int TotalMinutes => Mathf.FloorToInt(TimeOfDay * 60f) % 1440;
     public string TimeText => $"{Hours:00}:{Minutes:00}";
 
+    public bool IsDayTime => IsDay();
+    public float LowerIntensityHour => _lowerIntensityHour;
+    public float RaiseIntensityHour => _raiseIntensityHour;
+
     private const float HoursPerDay = 24f;
 
     private static readonly int Color1Id = Shader.PropertyToID("_Color1");
@@ -151,12 +155,9 @@ public class SC_DayNight : MonoBehaviour
         float nightHours = HoursPerDay - dayHours;
         float hoursSinceSunrise = Mathf.Repeat(TimeOfDay - _sunriseHour, HoursPerDay);
 
-        float angle;
-
-        if (hoursSinceSunrise < dayHours)
-            angle = hoursSinceSunrise / dayHours * 180f;
-        else
-            angle = 180f + (hoursSinceSunrise - dayHours) / nightHours * 180f;
+        float angle = hoursSinceSunrise < dayHours
+            ? hoursSinceSunrise / dayHours * 180f
+            : 180f + (hoursSinceSunrise - dayHours) / nightHours * 180f;
 
         _sunTr.localRotation = Quaternion.Euler(
             angle,
@@ -183,8 +184,9 @@ public class SC_DayNight : MonoBehaviour
 
     private float GetHourOffset(float hour)
     {
-        float half = HoursPerDay * 0.5f;
-        return Mathf.Repeat(TimeOfDay - hour + half, HoursPerDay) - half;
+        float halfDay = HoursPerDay * 0.5f;
+
+        return Mathf.Repeat(TimeOfDay - hour + halfDay, HoursPerDay) - halfDay;
     }
 
     private static Color Blend(
@@ -207,10 +209,22 @@ public class SC_DayNight : MonoBehaviour
         float sunsetOffset = GetHourOffset(_lowerIntensityHour);
 
         if (sunriseOffset > -_nightToSunriseLength && sunriseOffset < 0f)
-            return Mathf.InverseLerp(-_nightToSunriseLength, 0f, sunriseOffset);
+        {
+            return Mathf.InverseLerp(
+                -_nightToSunriseLength,
+                0f,
+                sunriseOffset
+            );
+        }
 
         if (sunsetOffset >= 0f && sunsetOffset < _sunsetToNightLength)
-            return Mathf.InverseLerp(_sunsetToNightLength, 0f, sunsetOffset);
+        {
+            return Mathf.InverseLerp(
+                _sunsetToNightLength,
+                0f,
+                sunsetOffset
+            );
+        }
 
         return IsDay() ? 1f : 0f;
     }
@@ -237,28 +251,46 @@ public class SC_DayNight : MonoBehaviour
         Color color1;
         Color color2;
 
-        if (sunriseOffset > -_nightToSunriseLength && sunriseOffset < _sunriseToDayLength)
+        if (sunriseOffset > -_nightToSunriseLength &&
+            sunriseOffset < _sunriseToDayLength)
         {
             color1 = Blend(
-                _skyboxNightColor1, _skyboxSunriseColor1, _skyboxDayColor1,
-                sunriseOffset, _nightToSunriseLength, _sunriseToDayLength
+                _skyboxNightColor1,
+                _skyboxSunriseColor1,
+                _skyboxDayColor1,
+                sunriseOffset,
+                _nightToSunriseLength,
+                _sunriseToDayLength
             );
 
             color2 = Blend(
-                _skyboxNightColor2, _skyboxSunriseColor2, _skyboxDayColor2,
-                sunriseOffset, _nightToSunriseLength, _sunriseToDayLength
+                _skyboxNightColor2,
+                _skyboxSunriseColor2,
+                _skyboxDayColor2,
+                sunriseOffset,
+                _nightToSunriseLength,
+                _sunriseToDayLength
             );
         }
-        else if (sunsetOffset > -_dayToSunsetLength && sunsetOffset < _sunsetToNightLength)
+        else if (sunsetOffset > -_dayToSunsetLength &&
+                 sunsetOffset < _sunsetToNightLength)
         {
             color1 = Blend(
-                _skyboxDayColor1, _skyboxSunsetColor1, _skyboxNightColor1,
-                sunsetOffset, _dayToSunsetLength, _sunsetToNightLength
+                _skyboxDayColor1,
+                _skyboxSunsetColor1,
+                _skyboxNightColor1,
+                sunsetOffset,
+                _dayToSunsetLength,
+                _sunsetToNightLength
             );
 
             color2 = Blend(
-                _skyboxDayColor2, _skyboxSunsetColor2, _skyboxNightColor2,
-                sunsetOffset, _dayToSunsetLength, _sunsetToNightLength
+                _skyboxDayColor2,
+                _skyboxSunsetColor2,
+                _skyboxNightColor2,
+                sunsetOffset,
+                _dayToSunsetLength,
+                _sunsetToNightLength
             );
         }
         else if (IsDay())

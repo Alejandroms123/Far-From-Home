@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
+  m_Name: EV_HiddenCave_BearAwake
+  m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
+  Title: Bear Encounter
+  Description: You walk deeper into the cave and find a large bear. It sees you and
+    starts moving towards you. You need to act quickly.
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.21000001, g: 0.26999998, b: 0.3, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 360
+  TimeCondition: 0
+  Left:
+    Text: Stay still
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: ca937d22a1c7c6a47998ec2e58ae6f72, type: 2}
+      Weight: 1
+    Action: 0
+  Right:
+    Text: Run away
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0
+      Time: 0
+    Resolutions:
+    - Event: {fileID: 11400000, guid: 257fd8fd1379ba14da0b7b494de53c77, type: 2}
+      Weight: 0.5
+    - Event: {fileID: 11400000, guid: 6cf913580168c8842882839f66125d06, type: 2}
+      Weight: 0.5
+    Action: 0

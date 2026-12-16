@@ -71,5 +71,55 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b00154170964d4848b3ad55ff607440e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 784169877885395352}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b00154170964d4848b3ad55ff607440e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7400802444474346175}
   m_SourcePrefab: {fileID: 100100000, guid: b00154170964d4848b3ad55ff607440e, type: 3}
+--- !u!1 &1990478988558312986 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: b00154170964d4848b3ad55ff607440e, type: 3}
+  m_PrefabInstance: {fileID: 1684051359355673419}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &784169877885395352
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990478988558312986}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.01
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 2, z: 0}
+--- !u!114 &-7400802444474346175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990478988558312986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 530661840334da447bef38e0f59a74bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SC_CellEventTrigger
+  _events:
+  - {fileID: 11400000, guid: 60eab9850953ebe4db818ab0e4758fb1, type: 2}
+  - {fileID: 11400000, guid: 7263fc3fa8b1fd54f8b623fa6ecdf777, type: 2}
+  - {fileID: 11400000, guid: 69027d4171f9d684094aae441cf9a1d5, type: 2}

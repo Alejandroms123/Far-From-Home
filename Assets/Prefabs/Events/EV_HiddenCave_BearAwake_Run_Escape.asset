@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e2e37aa0e9d154d834011bfc4b819b, type: 3}
+  m_Name: EV_HiddenCave_BearAwake_Run_Escape
+  m_EditorClassIdentifier: Assembly-CSharp::SC_EventData
+  Title: Escaped
+  Description: You run as fast as you can through the cave, with the bear chasing
+    close behind. You dodge rocks and reach the exit just in time. You collapse outside,
+    exhausted but alive.
+  Image: {fileID: 0}
+  BackgroundColor: {r: 0.21000001, g: 0.26999998, b: 0.3, a: 1}
+  TextColor: {r: 1, g: 1, b: 1, a: 1}
+  ImageYOffset: 0
+  ImageHeight: 360
+  TimeCondition: 0
+  Left:
+    Text: That was terrifying
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0.25
+      Time: 0.5
+    Resolutions: []
+    Action: 0
+  Right:
+    Text: I'm never going back
+    Stats:
+      Health: 0
+      Hunger: 0
+      Thirst: 0
+      Energy: 0.25
+      Time: 0.5
+    Resolutions: []
+    Action: 0

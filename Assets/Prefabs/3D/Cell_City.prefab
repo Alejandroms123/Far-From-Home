@@ -99,7 +99,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -116,7 +116,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 2236455563007191471}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1af6ec72f85a89e42b1c8c168986805a, type: 3}
+  m_Script: {fileID: 11500000, guid: 530661840334da447bef38e0f59a74bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SC_FinalTrigger
-  _endEvent: {fileID: 11400000, guid: 61af761c0d48edd4a80a6a1e03dc073b, type: 2}
+  _events:
+  - {fileID: 11400000, guid: 61af761c0d48edd4a80a6a1e03dc073b, type: 2}

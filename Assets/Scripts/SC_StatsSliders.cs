@@ -6,9 +6,12 @@ public class SC_StatsSliders : MonoBehaviour
 {
     [Header("Sliders")]
     [SerializeField] private Slider _healthSlider;
-    [SerializeField] private Slider _hungerSlider;
     [SerializeField] private Slider _thirstSlider;
+    [SerializeField] private Slider _hungerSlider;
     [SerializeField] private Slider _energySlider;
+
+    [Header("Death Event")]
+    [SerializeField] private SC_EventData _deathEvent;
 
     [Header("Colors")]
     [SerializeField] private Color _colorValue1 = Color.green;
@@ -30,6 +33,8 @@ public class SC_StatsSliders : MonoBehaviour
     private UnityAction<float> _thirstListener;
     private UnityAction<float> _energyListener;
 
+    private bool _hasDied;
+
     public float Health => _healthSlider.value;
     public float Hunger => _hungerSlider.value;
     public float Thirst => _thirstSlider.value;
@@ -42,7 +47,12 @@ public class SC_StatsSliders : MonoBehaviour
         _thirstFill = _thirstSlider.fillRect.GetComponent<Image>();
         _energyFill = _energySlider.fillRect.GetComponent<Image>();
 
-        _healthListener = value => UpdateSliderColor(_healthFill, value);
+        _healthListener = value =>
+        {
+            UpdateSliderColor(_healthFill, value);
+            CheckDeath(value);
+        };
+
         _hungerListener = value => UpdateSliderColor(_hungerFill, value);
         _thirstListener = value => UpdateSliderColor(_thirstFill, value);
         _energyListener = value => UpdateSliderColor(_energyFill, value);
@@ -56,6 +66,11 @@ public class SC_StatsSliders : MonoBehaviour
         UpdateSliderColor(_hungerFill, _hungerSlider.value);
         UpdateSliderColor(_thirstFill, _thirstSlider.value);
         UpdateSliderColor(_energyFill, _energySlider.value);
+    }
+
+    private void Start()
+    {
+        CheckDeath(_healthSlider.value);
     }
 
     public void ApplyChanges(
@@ -73,6 +88,17 @@ public class SC_StatsSliders : MonoBehaviour
     private void ApplyChange(Slider slider, float amount)
     {
         slider.value = Mathf.Clamp01(slider.value + amount);
+    }
+
+    private void CheckDeath(float health)
+    {
+        if (_hasDied || health > 0f)
+            return;
+
+        _hasDied = true;
+
+        if (SC_EventManager.Instance != null && _deathEvent != null)
+            SC_EventManager.Instance.ShowFinalEvent(_deathEvent);
     }
 
     private void UpdateSliderColor(Image fillImage, float value)
@@ -111,4 +137,5 @@ public class SC_StatsSliders : MonoBehaviour
         if (_energySlider != null)
             _energySlider.onValueChanged.RemoveListener(_energyListener);
     }
+
 }

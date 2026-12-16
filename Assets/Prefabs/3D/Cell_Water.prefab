@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7499290451839176408}
   - component: {fileID: 1855788361436503384}
   - component: {fileID: 6012615177606177181}
-  m_Layer: 0
+  m_Layer: 4
   m_Name: Cell_Water
   m_TagString: Untagged
   m_Icon: {fileID: 0}
