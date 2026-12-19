@@ -23,6 +23,11 @@ public class SC_StatsSliders : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _colorMiddle = 0.5f;
     [SerializeField, Range(0f, 1f)] private float _colorMin = 0f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource _damageAudioSource;
+    [SerializeField] private AudioSource _eatAudioSource;
+    [SerializeField] private AudioSource _drinkAudioSource;
+
     private Image _healthFill;
     private Image _hungerFill;
     private Image _thirstFill;
@@ -66,6 +71,19 @@ public class SC_StatsSliders : MonoBehaviour
         UpdateSliderColor(_hungerFill, _hungerSlider.value);
         UpdateSliderColor(_thirstFill, _thirstSlider.value);
         UpdateSliderColor(_energyFill, _energySlider.value);
+
+        ConfigureAudio(_damageAudioSource);
+        ConfigureAudio(_eatAudioSource);
+        ConfigureAudio(_drinkAudioSource);
+    }
+
+    private void ConfigureAudio(AudioSource audioSource)
+    {
+        if (audioSource == null)
+            return;
+
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
     }
 
     private void Start()
@@ -79,15 +97,29 @@ public class SC_StatsSliders : MonoBehaviour
         float thirst,
         float energy)
     {
-        ApplyChange(_healthSlider, health);
-        ApplyChange(_hungerSlider, hunger);
-        ApplyChange(_thirstSlider, thirst);
+        float healthChange = ApplyChange(_healthSlider, health);
+        float hungerChange = ApplyChange(_hungerSlider, hunger);
+        float thirstChange = ApplyChange(_thirstSlider, thirst);
+
         ApplyChange(_energySlider, energy);
+
+        if (healthChange < 0f && _damageAudioSource != null)
+            _damageAudioSource.Play();
+
+        if (hungerChange > 0f && _eatAudioSource != null)
+            _eatAudioSource.Play();
+
+        if (thirstChange > 0f && _drinkAudioSource != null)
+            _drinkAudioSource.Play();
     }
 
-    private void ApplyChange(Slider slider, float amount)
+    private float ApplyChange(Slider slider, float amount)
     {
+        float previousValue = slider.value;
+
         slider.value = Mathf.Clamp01(slider.value + amount);
+
+        return slider.value - previousValue;
     }
 
     private void CheckDeath(float health)
@@ -137,5 +169,4 @@ public class SC_StatsSliders : MonoBehaviour
         if (_energySlider != null)
             _energySlider.onValueChanged.RemoveListener(_energyListener);
     }
-
 }

@@ -42,6 +42,9 @@ public class EventChoice
     public EventStats Stats = new EventStats();
     public List<EventResolution> Resolutions = new List<EventResolution>();
 
+    [Header("Audio")]
+    public List<AudioClip> ExitSounds = new List<AudioClip>();
+
     [Header("Action")]
     public EventChoiceAction Action;
 }
@@ -59,6 +62,9 @@ public class SC_EventData : ScriptableObject
     public Color TextColor = Color.black;
     public float ImageYOffset;
     public float ImageHeight;
+
+    [Header("Audio")]
+    public AudioClip EntrySound;
 
     [Header("Conditions")]
     public EventTimeCondition TimeCondition = EventTimeCondition.Any;

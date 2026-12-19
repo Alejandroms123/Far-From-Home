@@ -20,6 +20,7 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 360
+  EntrySound: {fileID: 0}
   TimeCondition: 1
   Left:
     Text: Leave
@@ -30,6 +31,7 @@ MonoBehaviour:
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds: []
     Action: 0
   Right:
     Text: Drink
@@ -40,4 +42,7 @@ MonoBehaviour:
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds:
+    - {fileID: 8300000, guid: 532d523963dba2a4a9139b132f942a27, type: 3}
+    - {fileID: 8300000, guid: 400827d4261194346b331ac086992a78, type: 3}
     Action: 0

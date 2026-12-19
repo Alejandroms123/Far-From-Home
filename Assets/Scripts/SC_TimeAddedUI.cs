@@ -4,11 +4,24 @@ using System.Collections;
 
 public class SC_TimeAddedUI : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private TMP_Text _text;
     [SerializeField] private Animator _animator;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource _audioSource;
+
     private static readonly int AnimationHash =
         Animator.StringToHash("Base Layer.AC_TimeAdded");
+
+    private void Awake()
+    {
+        if (_audioSource != null)
+        {
+            _audioSource.playOnAwake = false;
+            _audioSource.loop = false;
+        }
+    }
 
     private void Start()
     {
@@ -28,6 +41,9 @@ public class SC_TimeAddedUI : MonoBehaviour
 
         gameObject.SetActive(true);
         _animator.Play(AnimationHash, 0, 0f);
+
+        if (_audioSource != null)
+            _audioSource.Play();
 
         StopAllCoroutines();
         StartCoroutine(HideAfterAnimation());

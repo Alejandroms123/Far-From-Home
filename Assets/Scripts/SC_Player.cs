@@ -25,6 +25,9 @@ public class SC_Player : MonoBehaviour
     [SerializeField, Min(0f)] private float _energyCost = 0.05f;
     [SerializeField, Min(0f)] private float _timeCost = 0.25f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource _movementAudioSource;
+
     private readonly HashSet<Vector2Int> _cellsWithObject = new();
     private readonly HashSet<Vector2Int> _blockedCells = new();
 
@@ -43,6 +46,12 @@ public class SC_Player : MonoBehaviour
 
         _pointAction.Enable();
         _clickAction.Enable();
+
+        if (_movementAudioSource != null)
+        {
+            _movementAudioSource.playOnAwake = false;
+            _movementAudioSource.loop = false;
+        }
 
         RefreshObjectCells();
     }
@@ -141,6 +150,9 @@ public class SC_Player : MonoBehaviour
         _target = _tilemap.GetCellCenterWorld(cell);
 
         ApplyMovementCost();
+
+        if (_movementAudioSource != null)
+            _movementAudioSource.Play();
     }
 
     private bool IsAdjacentCell(Vector3Int currentCell, Vector3Int targetCell)

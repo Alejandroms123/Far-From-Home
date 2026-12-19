@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
 
 public class SC_AudioSlider : MonoBehaviour
 {
@@ -11,7 +13,11 @@ public class SC_AudioSlider : MonoBehaviour
     [Header("Audio Mixer")]
     [SerializeField] private string _parameterName;
 
+    [Header("Events")]
+    public UnityEvent OnStepChanged;
+
     private string _saveKey;
+    private float _lastStepValue;
 
     private void Awake()
     {
@@ -32,16 +38,38 @@ public class SC_AudioSlider : MonoBehaviour
             _slider.value
         );
 
+        savedVolume = Mathf.Clamp(
+            Mathf.Round(savedVolume * 10f) / 10f,
+            _slider.minValue,
+            _slider.maxValue
+        );
+
         _slider.SetValueWithoutNotify(savedVolume);
+
+        _lastStepValue = savedVolume;
+
         ApplyVolume(savedVolume);
     }
 
     private void SetVolume(float value)
     {
-        ApplyVolume(value);
+        float roundedValue = Mathf.Clamp(
+            Mathf.Round(value * 10f) / 10f,
+            _slider.minValue,
+            _slider.maxValue
+        );
 
-        PlayerPrefs.SetFloat(_saveKey, value);
+        if (Mathf.Approximately(roundedValue, _lastStepValue))
+            return;
+
+        _lastStepValue = roundedValue;
+
+        ApplyVolume(roundedValue);
+
+        PlayerPrefs.SetFloat(_saveKey, roundedValue);
         PlayerPrefs.Save();
+
+        OnStepChanged?.Invoke();
     }
 
     private void ApplyVolume(float value)

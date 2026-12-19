@@ -137,16 +137,13 @@ public class SC_EventCard : MonoBehaviour,
 
     private void ApplyAppearance(SC_EventData eventData)
     {
-        // Text colors
         _titleText.color = eventData.TextColor;
         _descriptionText.color = eventData.TextColor;
         _choiceText.color = eventData.TextColor;
         _consequenceText.color = eventData.TextColor;
 
-        // Background color
         _background.color = eventData.BackgroundColor;
 
-        // Image
         _image.sprite = eventData.Image;
         _image.enabled = eventData.Image != null;
 
@@ -167,10 +164,16 @@ public class SC_EventCard : MonoBehaviour,
 
     private IEnumerator EnterCard()
     {
+        // Sonido común de entrada: Random Container.
         if (_entryAudioSource != null)
-        {
-            _entryAudioSource.Stop();
             _entryAudioSource.Play();
+
+        // Sonido específico del evento.
+        if (CurrentEvent != null &&
+            CurrentEvent.EntrySound != null &&
+            _entryAudioSource != null)
+        {
+            _entryAudioSource.PlayOneShot(CurrentEvent.EntrySound);
         }
 
         RectTransform parentRect = _card.parent as RectTransform;
@@ -436,12 +439,20 @@ public class SC_EventCard : MonoBehaviour,
 
     private IEnumerator ExitCard(bool left)
     {
-        if (!_exitSoundPlayed && _exitAudioSource != null)
+        if (!_exitSoundPlayed)
         {
             _exitSoundPlayed = true;
 
-            _exitAudioSource.Stop();
-            _exitAudioSource.Play();
+            // Sonido común de salida: Random Container.
+            if (_exitAudioSource != null)
+                _exitAudioSource.Play();
+
+            // Sonidos específicos de la decisión.
+            EventChoice choice = left
+                ? CurrentEvent.Left
+                : CurrentEvent.Right;
+
+            PlayExitSounds(choice);
         }
 
         Vector2 startPosition = _card.anchoredPosition;
@@ -499,6 +510,21 @@ public class SC_EventCard : MonoBehaviour,
         _consequencePanel.SetActive(false);
 
         _onDecision?.Invoke(left);
+    }
+
+    private void PlayExitSounds(EventChoice choice)
+    {
+        if (_exitAudioSource == null ||
+            choice == null ||
+            choice.ExitSounds == null ||
+            choice.ExitSounds.Count == 0)
+            return;
+
+        foreach (AudioClip clip in choice.ExitSounds)
+        {
+            if (clip != null)
+                _exitAudioSource.PlayOneShot(clip);
+        }
     }
 
     private IEnumerator AnimateScale(Vector3 targetScale, float duration)

@@ -19,6 +19,7 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 0
+  EntrySound: {fileID: 8300000, guid: 68c2632cb11ac774984ef6d04be1ee15, type: 3}
   TimeCondition: 0
   Left:
     Text: Return to Menu
@@ -29,6 +30,7 @@ MonoBehaviour:
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds: []
     Action: 2
   Right:
     Text: Start new game
@@ -39,4 +41,5 @@ MonoBehaviour:
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds: []
     Action: 1

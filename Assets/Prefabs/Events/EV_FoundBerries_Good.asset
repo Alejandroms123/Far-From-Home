@@ -20,24 +20,29 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 360
+  EntrySound: {fileID: 0}
   TimeCondition: 1
   Left:
     Text: Leave them
     Stats:
       Health: 0
-      Hunger: 0
       Thirst: 0
+      Hunger: 0
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds: []
     Action: 0
   Right:
     Text: Eat them
     Stats:
       Health: 0
-      Hunger: 0.33
       Thirst: 0.25
+      Hunger: 0.33
       Energy: 0
       Time: 0.15
     Resolutions: []
+    ExitSounds:
+    - {fileID: 8300000, guid: 532d523963dba2a4a9139b132f942a27, type: 3}
+    - {fileID: 8300000, guid: 38c14dcb7201323408c8bfbe7f6432f6, type: 3}
     Action: 0

@@ -28,6 +28,7 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 0
+  EntrySound: {fileID: 0}
   TimeCondition: 0
   Left:
     Text: ...
@@ -40,6 +41,7 @@ MonoBehaviour:
     Resolutions:
     - Event: {fileID: 11400000, guid: 309c9c58425d0104b94bc16e06887eab, type: 2}
       Weight: 1
+    ExitSounds: []
     Action: 0
   Right:
     Text: ...
@@ -52,4 +54,5 @@ MonoBehaviour:
     Resolutions:
     - Event: {fileID: 11400000, guid: 309c9c58425d0104b94bc16e06887eab, type: 2}
       Weight: 1
+    ExitSounds: []
     Action: 0

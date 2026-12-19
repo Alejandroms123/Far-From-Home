@@ -20,25 +20,27 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 360
+  EntrySound: {fileID: 8300000, guid: 820480a0dd64988479fec3ad7c6135bc, type: 3}
   TimeCondition: 0
   Left:
     Text: Stay still
     Stats:
       Health: 0
-      Hunger: 0
       Thirst: 0
+      Hunger: 0
       Energy: 0
       Time: 0
     Resolutions:
     - Event: {fileID: 11400000, guid: ca937d22a1c7c6a47998ec2e58ae6f72, type: 2}
       Weight: 1
+    ExitSounds: []
     Action: 0
   Right:
     Text: Run away
     Stats:
       Health: 0
-      Hunger: 0
       Thirst: 0
+      Hunger: 0
       Energy: 0
       Time: 0
     Resolutions:
@@ -46,4 +48,5 @@ MonoBehaviour:
       Weight: 0.5
     - Event: {fileID: 11400000, guid: 6cf913580168c8842882839f66125d06, type: 2}
       Weight: 0.5
+    ExitSounds: []
     Action: 0

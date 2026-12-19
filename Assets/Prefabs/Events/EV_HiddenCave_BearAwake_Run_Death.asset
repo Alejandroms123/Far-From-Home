@@ -20,24 +20,29 @@ MonoBehaviour:
   TextColor: {r: 1, g: 1, b: 1, a: 1}
   ImageYOffset: 0
   ImageHeight: 360
+  EntrySound: {fileID: 8300000, guid: a43a0fd678be1f84eb046d1284ad56a2, type: 3}
   TimeCondition: 0
   Left:
     Text: Maybe I should have stayed still
     Stats:
       Health: -1
-      Hunger: 0
       Thirst: 0
+      Hunger: 0
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds:
+    - {fileID: 8300000, guid: 400827d4261194346b331ac086992a78, type: 3}
     Action: 0
   Right:
     Text: This is the end...
     Stats:
       Health: -1
-      Hunger: 0
       Thirst: 0
+      Hunger: 0
       Energy: 0
       Time: 0
     Resolutions: []
+    ExitSounds:
+    - {fileID: 8300000, guid: 400827d4261194346b331ac086992a78, type: 3}
     Action: 0
